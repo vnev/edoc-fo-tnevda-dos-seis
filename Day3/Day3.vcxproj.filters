@@ -19,4 +19,10 @@
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <Text Include="example.txt">
+      <Filter>Source Files</Filter>
+    </Text>
+    <Text Include="input.txt" />
+  </ItemGroup>
 </Project>
