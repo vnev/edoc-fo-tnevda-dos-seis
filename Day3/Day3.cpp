@@ -59,7 +59,7 @@ void SolvePartTwo(const vector<vector<bool>> &forest, int& result)
 	// the next candidate will be a top-right corner.
 	// 
 	// once we know the distance between the top-left and top-right points,
-	// we can compute the bottom left and bottom-right and bottom-left corners using the Pythagorean theorem.
+	// we can compute the bottom left and bottom-right and bottom-left corners, inverting the distance to get the two other candidate points.
 	// if both points are marked true in {forest}, we have a square.
 
 	const auto gridSize{ forest.size() };
