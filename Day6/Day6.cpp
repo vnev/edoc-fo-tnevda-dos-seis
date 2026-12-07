@@ -5,6 +5,7 @@
 #include <unordered_map>
 #include <set>
 #include <algorithm>
+#include <map>
 #include <sstream>
 #include <iostream>
 
@@ -14,31 +15,62 @@ using namespace std;
 // connections are only orthogonal
 // so no matter the size, we know that the corners will always have exactly 2 connections
 // if we find the distance from one corner to the next, that will be the number of columns/rows
-int dfs(unordered_map<int, set<int>>& graph, const int curr_node, set<int>& visited, const int target, const int depth) {
+int dfs(unordered_map<int, set<int>>& graph, const int curr_node, vector<int>& visited, const int target, const int depth) {
+	for (const auto& v : visited)
+		if (v == curr_node)
+			return INT_MAX;
+
 	int min_depth{ INT_MAX };
-	if (visited.contains(curr_node))
-		return min_depth;
-	visited.insert(curr_node);
+	visited.push_back(curr_node);
+	vector<int> optimized_visit_path{ visited };
 	
 	for (const auto& n : graph[curr_node]) {
-		if (n == target)
+		if (n == target) {
+			visited.push_back(target);
 			return depth + 1;
-		min_depth = min(min_depth, dfs(graph, n, visited, target, depth + 1));
+		}
+		vector<int> path{ optimized_visit_path };
+		int new_dist = dfs(graph, n, path, target, depth + 1);
+		if (min_depth > new_dist) {
+			min_depth = new_dist;
+			optimized_visit_path = path;
+		}
+		min_depth = min(min_depth, dfs(graph, n, path, target, depth + 1));
 	}
 
+	visited = optimized_visit_path;
 	return min_depth;
 }
 
-void SolvePartOne(unordered_map<int, set<int>>& graph, int& result) {
+// rows == cols since square
+void getShortestPathCorner2Corner(unordered_map<int, set<int>>& graph, vector<int>& path, int& distance)
+{
 	vector<int> corners;
 	for (const auto& p : graph)
 		if (p.second.size() == 2)
 			corners.push_back(p.first);
-	
 	assert(corners.size() == 4);
-	set<int> visited1, visited2;
-	const int distance = min(dfs(graph, corners[0], visited1, corners[1], 0), dfs(graph, corners[0], visited2, corners[2], 0));
-	cout << "Number of rows in square: " << distance << endl;
+	
+	vector<int> visited1, visited2;
+	int dist1 = dfs(graph, corners[0], visited1, corners[1], 0);
+	int dist2 = dfs(graph, corners[0], visited2, corners[2], 0);
+	if (dist1 <= dist2) {
+		path = visited1;
+		distance = dist1;
+	}
+	else {
+		path = visited2;
+		distance = dist2;
+	}
+}
+
+void SolvePartOne(unordered_map<int, set<int>>& graph, int& result) {
+	vector<int> shortestPath;
+	int shortestDistance;
+	getShortestPathCorner2Corner(graph, shortestPath, shortestDistance);
+
+	int halfway_point = shortestDistance / 2;
+
 }
 
 int main()
